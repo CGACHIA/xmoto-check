@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>XMOTO 設備保修巡檢系統 (89項) - 分權資料庫版</title>
+  <title>XMOTO 設備保修巡檢系統 (89項) - 保養維修紀錄版</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -103,7 +103,7 @@
             <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">XMOTO 設備巡檢 (89項)</h1>
             <p class="text-[10px] text-sky-200/90 truncate flex items-center gap-1">
               <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              <span id="draft-status-text">分權資料庫版 · 草稿自動保護中</span>
+              <span id="draft-status-text">保養維修紀錄版 · 草稿自動保護中</span>
             </p>
           </div>
         </div>
@@ -202,13 +202,13 @@
             <span>📍 經銷區域與巡檢基本資訊</span>
           </h2>
           <span id="cloud-folder-badge" class="text-[10px] font-bold bg-sky-50 text-sky-700 px-2 py-0.5 rounded-md border border-sky-200">
-            經銷資料庫/分權資料庫/南區
+            保養維修紀錄/分權資料庫/南區
           </span>
         </div>
 
         <!-- 四區域切換按鈕 -->
         <div>
-          <label class="block text-[11px] font-bold text-slate-500 mb-1.5">1. 選擇所屬區域（全台 54 家經銷）</label>
+          <label class="block text-[11px] font-bold text-slate-500 mb-1.5">1. 選擇所屬區域（全台 54 家經銷 · UID 編號）</label>
           <div class="grid grid-cols-4 gap-1.5" id="region-tabs">
             <button type="button" data-region="北部地區" onclick="selectRegion('北部地區')" class="region-tab py-2 px-1 rounded-xl text-xs font-extrabold border text-center transition">
               北部 (27)
@@ -225,7 +225,7 @@
           </div>
         </div>
 
-        <!-- 經銷門市名稱 + 經銷編號 -->
+        <!-- 經銷門市名稱 + 經銷編號 (UID) -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="sm:col-span-2">
             <label class="block text-[11px] font-bold text-slate-500 mb-1">2. 經銷門市名稱</label>
@@ -233,7 +233,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-[11px] font-bold text-slate-500 mb-1">經銷編號 (ID CODE)</label>
+            <label class="block text-[11px] font-bold text-slate-500 mb-1">經銷編號 (UID)</label>
             <input type="text" id="dealer-code-input" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-black text-[#1E3A5F] text-center tracking-wider" />
           </div>
         </div>
@@ -414,7 +414,7 @@
         <span id="footer-switch-label">📷 拍照 (<span id="footer-photo-count">0</span>)</span>
       </button>
       <button type="button" id="submit-btn" onclick="submitInspectionReport()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 transition">
-        <span id="submit-btn-text">☁️ 儲存並上傳至分權資料庫</span>
+        <span id="submit-btn-text">☁️ 儲存並上傳至保養維修紀錄</span>
       </button>
     </div>
   </footer>
@@ -495,7 +495,7 @@
         <button type="button" onclick="closeCloudConfigModal()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
       </div>
       <p class="text-xs text-slate-600 leading-relaxed">
-        貼上部署完成的 Google Apps Script 網頁應用程式網址（以 <code class="bg-slate-100 px-1 rounded">/exec</code> 結尾），送出點檢表時將自動產生 PDF 報告與照片並歸檔至 <strong>經銷資料庫 / 分權資料庫</strong>。
+        貼上部署完成的 Google Apps Script 網頁應用程式網址（以 <code class="bg-slate-100 px-1 rounded">/exec</code> 結尾），送出點檢表時將自動產生 PDF 報告與照片並歸檔至 <strong>保養維修紀錄</strong> 資料夾。
       </p>
       <div>
         <label class="block text-xs font-bold text-slate-700 mb-1">Apps Script 接收網址 (Web App URL)</label>
@@ -552,68 +552,69 @@
   <div id="toast-box" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs font-extrabold px-4 py-2.5 rounded-full shadow-xl border border-white/15 transition-opacity"></div>
 
   <script>
-    // ==================== 1. 全台 54 家經銷門市資料庫（北/中/南/東四區域） ====================
+    // ==================== 1. 全台 54 家經銷門市資料庫（ID CODE 已全面更新為 UID 編號 S001~S083） ====================
     const DEALERS_DATA = [
       // 北部地區 (27)
-      { region: '北部地區', code: 'NK01', city: '基隆市', name: '基隆中正店', address: '基隆市中正區中正路 728 號' },
-      { region: '北部地區', code: 'NK02', city: '基隆市', name: '基隆信義東明店', address: '基隆市信義區東明路 177 號' },
-      { region: '北部地區', code: 'NT01', city: '新北市', name: '三重重新店', address: '新北市三重區重新路五段 565 號' },
-      { region: '北部地區', code: 'NT02', city: '新北市', name: '三重環河南店', address: '新北市三重區環河南路 256 號' },
-      { region: '北部地區', code: 'NT03', city: '新北市', name: '板橋民族店', address: '新北市板橋區民族路 279 號' },
-      { region: '北部地區', code: 'NT04', city: '新北市', name: '新北新莊店（新莊中正店）', address: '新北市新莊區中正路 407 號' },
-      { region: '北部地區', code: 'NT05', city: '新北市', name: '新莊迴龍店', address: '新北市新莊區中正路 891-29 號' },
-      { region: '北部地區', code: 'NT06', city: '新北市', name: '中和安樂店', address: '新北市中和區安樂路 13 號' },
-      { region: '北部地區', code: 'NT07', city: '新北市', name: '永和永貞店', address: '新北市永和區永貞路 70 巷 12 號' },
-      { region: '北部地區', code: 'NT08', city: '新北市', name: '泰山明志店', address: '新北市泰山區明志路二段 271 號' },
-      { region: '北部地區', code: 'NT09', city: '新北市', name: '新北樹林秀泰店', address: '新北市樹林區樹新路 139 號' },
-      { region: '北部地區', code: 'NT10', city: '新北市', name: '新北汐止店', address: '新北市汐止區中興路 14 號' },
-      { region: '北部地區', code: 'NY01', city: '桃園市', name: '中壢龍岡店（桃園龍岡店）', address: '桃園市中壢區龍岡路二段 135 號' },
-      { region: '北部地區', code: 'NY02', city: '桃園市', name: '平鎮義民店', address: '桃園市平鎮區義民路 230 號' },
-      { region: '北部地區', code: 'NY03', city: '桃園市', name: '平鎮中豐店', address: '桃園市平鎮區中豐路南勢二段 358 號' },
-      { region: '北部地區', code: 'NY04', city: '桃園市', name: '楊梅永美店', address: '桃園市楊梅區永美路 144 號' },
-      { region: '北部地區', code: 'NY05', city: '桃園市', name: '八德建國店', address: '桃園市八德區建國路 1013 號' },
-      { region: '北部地區', code: 'NH01', city: '新竹市', name: '北區水田店', address: '新竹市北區水田街 130 號' },
-      { region: '北部地區', code: 'NH02', city: '新竹市', name: '新竹西大店', address: '新竹市東區西大路 297 號' },
-      { region: '北部地區', code: 'NH03', city: '新竹市', name: '新竹寶山店', address: '新竹市東區寶山路 13 號' },
-      { region: '北部地區', code: 'NH04', city: '新竹市', name: '新竹竹中店', address: '新竹市東區光復路一段 28 號' },
-      { region: '北部地區', code: 'NH05', city: '新竹市', name: '新竹光復店', address: '新竹市東區光復路二段 122 / 124-1 號' },
-      { region: '北部地區', code: 'NC01', city: '新竹縣', name: '竹北中山店', address: '新竹縣竹北市中山路 268 號' },
-      { region: '北部地區', code: 'NC02', city: '新竹縣', name: '竹北華興店', address: '新竹縣竹北市華興街 278 號' },
-      { region: '北部地區', code: 'NC03', city: '新竹縣', name: '竹北嘉興店', address: '新竹縣竹北市嘉興路 199-6 號' },
-      { region: '北部地區', code: 'NC04', city: '新竹縣', name: '竹東東寧店', address: '新竹縣竹東鎮東寧路三段 188 號' },
-      { region: '北部地區', code: 'NC05', city: '新竹縣', name: '新豐新興店', address: '新竹縣新豐鄉新興路 335 號' },
+      { region: '北部地區', code: 'S076', legacyCode: 'NK01', city: '基隆市', name: '基隆中正店', address: '基隆市中正區中正路 728 號' },
+      { region: '北部地區', code: 'S069', legacyCode: 'NK02', city: '基隆市', name: '基隆信義東明店', address: '基隆市信義區東明路 177 號' },
+      { region: '北部地區', code: 'S075', legacyCode: 'NT01', city: '新北市', name: '三重重新店', address: '新北市三重區重新路五段 565 號' },
+      { region: '北部地區', code: 'S078', legacyCode: 'NT02', city: '新北市', name: '三重環河南店', address: '新北市三重區環河南路 256 號' },
+      { region: '北部地區', code: 'S056', legacyCode: 'NT03', city: '新北市', name: '板橋民族店', address: '新北市板橋區民族路 279 號' },
+      { region: '北部地區', code: 'S020', legacyCode: 'NT04', city: '新北市', name: '新北新莊店（新莊中正店）', address: '新北市新莊區中正路 407 號' },
+      { region: '北部地區', code: 'S073', legacyCode: 'NT05', city: '新北市', name: '新莊迴龍店', address: '新北市新莊區中正路 891-29 號' },
+      { region: '北部地區', code: 'S040', legacyCode: 'NT06', city: '新北市', name: '中和安樂店', address: '新北市中和區安樂路 13 號' },
+      { region: '北部地區', code: 'S081', legacyCode: 'NT07', city: '新北市', name: '永和永貞店', address: '新北市永和區永貞路 70 巷 12 號' },
+      { region: '北部地區', code: 'S071', legacyCode: 'NT08', city: '新北市', name: '泰山明志店', address: '新北市泰山區明志路二段 271 號' },
+      { region: '北部地區', code: 'S022', legacyCode: 'NT09', city: '新北市', name: '新北樹林秀泰店', address: '新北市樹林區樹新路 139 號' },
+      { region: '北部地區', code: 'S016', legacyCode: 'NT10', city: '新北市', name: '新北汐止店', address: '新北市汐止區中興路 14 號' },
+      { region: '北部地區', code: 'S021', legacyCode: 'NY01', city: '桃園市', name: '中壢龍岡店（桃園龍岡店）', address: '桃園市中壢區龍岡路二段 135 號' },
+      { region: '北部地區', code: 'S047', legacyCode: 'NY02', city: '桃園市', name: '平鎮義民店', address: '桃園市平鎮區義民路 230 號' },
+      { region: '北部地區', code: 'S082', legacyCode: 'NY03', city: '桃園市', name: '平鎮中豐店', address: '桃園市平鎮區中豐路南勢二段 358 號' },
+      { region: '北部地區', code: 'S065', legacyCode: 'NY04', city: '桃園市', name: '楊梅永美店', address: '桃園市楊梅區永美路 144 號' },
+      { region: '北部地區', code: 'S044', legacyCode: 'NY05', city: '桃園市', name: '八德建國店', address: '桃園市八德區建國路 1013 號' },
+      { region: '北部地區', code: 'S074', legacyCode: 'NH01', city: '新竹市', name: '北區水田店', address: '新竹市北區水田街 130 號' },
+      { region: '北部地區', code: 'S011', legacyCode: 'NH02', city: '新竹市', name: '新竹西大店', address: '新竹市東區西大路 297 號' },
+      { region: '北部地區', code: 'S002', legacyCode: 'NH03', city: '新竹市', name: '新竹寶山店', address: '新竹市東區寶山路 13 號' },
+      { region: '北部地區', code: 'S048', legacyCode: 'NH04', city: '新竹市', name: '新竹竹中店', address: '新竹市東區光復路一段 28 號' },
+      { region: '北部地區', code: 'S005', legacyCode: 'NH05', city: '新竹市', name: '新竹光復店', address: '新竹市東區光復路二段 122 / 124-1 號' },
+      { region: '北部地區', code: 'S059', legacyCode: 'NC01', city: '新竹縣', name: '竹北中山店', address: '新竹縣竹北市中山路 268 號' },
+      { region: '北部地區', code: 'S045', legacyCode: 'NC02', city: '新竹縣', name: '竹北華興店', address: '新竹縣竹北市華興街 278 號' },
+      { region: '北部地區', code: 'S053', legacyCode: 'NC03', city: '新竹縣', name: '竹北嘉興店', address: '新竹縣竹北市嘉興路 199-6 號' },
+      { region: '北部地區', code: 'S033', legacyCode: 'NC04', city: '新竹縣', name: '竹東東寧店', address: '新竹縣竹東鎮東寧路三段 188 號' },
+      { region: '北部地區', code: 'S035', legacyCode: 'NC05', city: '新竹縣', name: '新豐新興店', address: '新竹縣新豐鄉新興路 335 號' },
 
-      // 中部地區 (9 - 已移除 CN01 南投草屯店)
-      { region: '中部地區', code: 'CM01', city: '苗栗縣', name: '苗栗龍山店（竹南龍山店）', address: '苗栗縣竹南鎮龍山路三段 250 號' },
-      { region: '中部地區', code: 'CM02', city: '苗栗縣', name: '頭份信東店', address: '苗栗縣頭份市信東路 255 號' },
-      { region: '中部地區', code: 'CT01', city: '台中市', name: '台中北屯店（北屯太原店）', address: '台中市北屯區太原路三段 842-2 號' },
-      { region: '中部地區', code: 'CT02', city: '台中市', name: '台中東區建成店', address: '台中市東區建成路 668 號' },
-      { region: '中部地區', code: 'CT03', city: '台中市', name: '台中西區公益店', address: '台中市西區公益路 160 號' },
-      { region: '中部地區', code: 'CT04', city: '台中市', name: '豐原中正店', address: '台中市豐原區中正路 524-1 號' },
-      { region: '中部地區', code: 'CC01', city: '彰化縣', name: '彰化中正店', address: '彰化縣彰化市中正路二段 133 號' },
-      { region: '中部地區', code: 'CC02', city: '彰化縣', name: '彰化彰美店', address: '彰化縣彰化市彰美路一段 281 號' },
-      { region: '中部地區', code: 'CC03', city: '彰化縣', name: '彰化員林店', address: '彰化縣員林市員林大道六段 199 號' },
+      // 中部地區 (9)
+      { region: '中部地區', code: 'S026', legacyCode: 'CM01', city: '苗栗縣', name: '苗栗龍山店（竹南龍山店）', address: '苗栗縣竹南鎮龍山路三段 250 號' },
+      { region: '中部地區', code: 'S034', legacyCode: 'CM02', city: '苗栗縣', name: '頭份信東店', address: '苗栗縣頭份市信東路 255 號' },
+      { region: '中部地區', code: 'S055', legacyCode: 'CT01', city: '台中市', name: '台中北屯店（北屯太原店）', address: '台中市北屯區太原路三段 842-2 號' },
+      { region: '中部地區', code: 'S079', legacyCode: 'CT02', city: '台中市', name: '台中東區建成店', address: '台中市東區建成路 668 號' },
+      { region: '中部地區', code: 'S037', legacyCode: 'CT03', city: '台中市', name: '台中西區公益店', address: '台中市西區公益路 160 號' },
+      { region: '中部地區', code: 'S061', legacyCode: 'CT04', city: '台中市', name: '豐原中正店', address: '台中市豐原區中正路 524-1 號' },
+      { region: '中部地區', code: 'S036', legacyCode: 'CC01', city: '彰化縣', name: '彰化中正店', address: '彰化縣彰化市中正路二段 133 號' },
+      { region: '中部地區', code: 'S072', legacyCode: 'CC02', city: '彰化縣', name: '彰化彰美店', address: '彰化縣彰化市彰美路一段 281 號' },
+      { region: '中部地區', code: 'S019', legacyCode: 'CC03', city: '彰化縣', name: '彰化員林店', address: '彰化縣員林市員林大道六段 199 號' },
+
       // 南部地區 (17)
-      { region: '南部地區', code: 'SN01', city: '台南市', name: '台南公園店', address: '台南市北區公園路 409 號' },
-      { region: '南部地區', code: 'SN02', city: '台南市', name: '東區大同店', address: '台南市東區大同路二段 649 號' },
-      { region: '南部地區', code: 'SN03', city: '台南市', name: '新市仁愛店', address: '台南市新市區仁愛街 156-1 號' },
-      { region: '南部地區', code: 'SK01', city: '高雄市', name: '高雄至聖總店', address: '高雄市左營區至聖路 147 號' },
-      { region: '南部地區', code: 'SK02', city: '高雄市', name: '高雄華夏店', address: '高雄市左營區華夏路 588 號' },
-      { region: '南部地區', code: 'SK03', city: '高雄市', name: '左營介壽店', address: '高雄市左營區介壽路 253 號' },
-      { region: '南部地區', code: 'SK04', city: '高雄市', name: '高雄建工店', address: '高雄市三民區建工路 699 號' },
-      { region: '南部地區', code: 'SK05', city: '高雄市', name: '高雄大昌店', address: '高雄市三民區大昌二路 486 號' },
-      { region: '南部地區', code: 'SK06', city: '高雄市', name: '高雄後昌店', address: '高雄市楠梓區後昌路 1076 號' },
-      { region: '南部地區', code: 'SK07', city: '高雄市', name: '高雄三多店', address: '高雄市苓雅區三多一路 271 號 1 樓' },
-      { region: '南部地區', code: 'SK08', city: '高雄市', name: '高雄大社店', address: '高雄市大社區中正路 74-3 號' },
-      { region: '南部地區', code: 'SK09', city: '高雄市', name: '鳳山中正店（月半機車澡堂）', address: '高雄市鳳山區中正路 182 之 3 號' },
-      { region: '南部地區', code: 'SK10', city: '高雄市', name: '高雄大寮鳳屏店', address: '高雄市大寮區鳳屏一路 475 號' },
-      { region: '南部地區', code: 'SK11', city: '高雄市', name: '高雄小港店', address: '高雄市小港區康莊路 198 號' },
-      { region: '南部地區', code: 'SP01', city: '屏東縣', name: '屏東民生店', address: '屏東縣屏東市民生路 49-18 號' },
-      { region: '南部地區', code: 'SP02', city: '屏東縣', name: '屏東潮州店', address: '屏東縣潮州鎮延平路 272 號' },
-      { region: '南部地區', code: 'SP03', city: '屏東縣', name: '屏東恆春店', address: '屏東縣恆春鎮中正路 35 號' },
+      { region: '南部地區', code: 'S007', legacyCode: 'SN01', city: '台南市', name: '台南公園店', address: '台南市北區公園路 409 號' },
+      { region: '南部地區', code: 'S080', legacyCode: 'SN02', city: '台南市', name: '東區大同店', address: '台南市東區大同路二段 649 號' },
+      { region: '南部地區', code: 'S077', legacyCode: 'SN03', city: '台南市', name: '新市仁愛店', address: '台南市新市區仁愛街 156-1 號' },
+      { region: '南部地區', code: 'S001', legacyCode: 'SK01', city: '高雄市', name: '高雄至聖總店', address: '高雄市左營區至聖路 147 號' },
+      { region: '南部地區', code: 'S004', legacyCode: 'SK02', city: '高雄市', name: '高雄華夏店', address: '高雄市左營區華夏路 588 號' },
+      { region: '南部地區', code: 'S029', legacyCode: 'SK03', city: '高雄市', name: '左營介壽店', address: '高雄市左營區介壽路 253 號' },
+      { region: '南部地區', code: 'S003', legacyCode: 'SK04', city: '高雄市', name: '高雄建工店', address: '高雄市三民區建工路 699 號' },
+      { region: '南部地區', code: 'S008', legacyCode: 'SK05', city: '高雄市', name: '高雄大昌店', address: '高雄市三民區大昌二路 486 號' },
+      { region: '南部地區', code: 'S023', legacyCode: 'SK06', city: '高雄市', name: '高雄後昌店', address: '高雄市楠梓區後昌路 1076 號' },
+      { region: '南部地區', code: 'S025', legacyCode: 'SK07', city: '高雄市', name: '高雄三多店', address: '高雄市苓雅區三多一路 271 號 1 樓' },
+      { region: '南部地區', code: 'S014', legacyCode: 'SK08', city: '高雄市', name: '高雄大社店', address: '高雄市大社區中正路 74-3 號' },
+      { region: '南部地區', code: 'S009', legacyCode: 'SK09', city: '高雄市', name: '鳳山中正店（月半機車澡堂）', address: '高雄市鳳山區中正路 182 之 3 號' },
+      { region: '南部地區', code: 'S057', legacyCode: 'SK10', city: '高雄市', name: '高雄大寮鳳屏店', address: '高雄市大寮區鳳屏一路 475 號' },
+      { region: '南部地區', code: 'S083', legacyCode: 'SK11', city: '高雄市', name: '高雄小港店', address: '高雄市小港區康莊路 198 號' },
+      { region: '南部地區', code: 'S028', legacyCode: 'SP01', city: '屏東縣', name: '屏東民生店（屏東店）', address: '屏東縣屏東市民生路 49-18 號' },
+      { region: '南部地區', code: 'S046', legacyCode: 'SP02', city: '屏東縣', name: '屏東潮州店', address: '屏東縣潮州鎮延平路 272 號' },
+      { region: '南部地區', code: 'S068', legacyCode: 'SP03', city: '屏東縣', name: '屏東恆春店', address: '屏東縣恆春鎮中正路 35 號' },
 
       // 東部地區 (1)
-      { region: '東部地區', code: 'EI01', city: '宜蘭縣', name: '羅東中正店', address: '宜蘭縣羅東鎮中正路 192 號' }
+      { region: '東部地區', code: 'S060', legacyCode: 'EI01', city: '宜蘭縣', name: '羅東中正店', address: '宜蘭縣羅東鎮中正路 192 號' }
     ];
 
     const REGION_FOLDER_MAP = {
@@ -795,7 +796,7 @@
       revisionVersion: 1,
       meta: {
         region: '南部地區',
-        dealerCode: 'SK01',
+        dealerCode: 'S001',
         dealerName: '高雄至聖總店',
         dealerAddress: '高雄市左營區至聖路 147 號',
         date: new Date().toISOString().slice(0, 10),
@@ -901,7 +902,7 @@
         selectEl.appendChild(optGroup);
       });
 
-      const targetDealer = (keepDealerCode && regionDealers.find(d => d.code === keepDealerCode))
+      const targetDealer = (keepDealerCode && regionDealers.find(d => d.code === keepDealerCode || d.legacyCode === keepDealerCode))
         || regionDealers[0];
       if (targetDealer) {
         selectEl.value = targetDealer.code;
@@ -910,7 +911,7 @@
     }
 
     function handleDealerChange(dealerCode, shouldPersist = true) {
-      const dealer = DEALERS_DATA.find(d => d.code === dealerCode);
+      const dealer = DEALERS_DATA.find(d => d.code === dealerCode || d.legacyCode === dealerCode);
       if (!dealer) return;
 
       appState.meta.region = dealer.region;
@@ -920,7 +921,6 @@
 
       const codeInput = document.getElementById('dealer-code-input');
       if (codeInput) codeInput.value = dealer.code;
-
       const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(dealer.address)}`;
       const addrLink = document.getElementById('dealer-address-link');
       const navBtn = document.getElementById('dealer-nav-btn');
@@ -932,7 +932,7 @@
 
       const shortReg = REGION_FOLDER_MAP[dealer.region] || '南區';
       const folderBadge = document.getElementById('cloud-folder-badge');
-      if (folderBadge) folderBadge.textContent = `經銷資料庫/分權資料庫/${shortReg}`;
+      if (folderBadge) folderBadge.textContent = `保養維修紀錄/分權資料庫/${shortReg}`;
 
       updateCameraTargetPath();
       if (shouldPersist) persistDraft();
@@ -1030,7 +1030,7 @@
     }
 
     function syncMetaToDOM() {
-      selectRegion(appState.meta.region || '南部地區', appState.meta.dealerCode || 'SK01');
+      selectRegion(appState.meta.region || '南部地區', appState.meta.dealerCode || 'S001');
       const dateEl = document.getElementById('inspect-date');
       const inspEl = document.getElementById('inspector-name');
       if (dateEl) dateEl.value = appState.meta.date || new Date().toISOString().slice(0, 10);
@@ -1357,7 +1357,6 @@
     async function bindDeviceAlbumDirectory() {
       const badge = document.getElementById('device-dir-status');
 
-      // 1. 優先嘗試現代瀏覽器的資料夾直連授權（Desktop / Android Chrome）
       if (typeof window.showDirectoryPicker === 'function') {
         try {
           deviceAlbumDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
@@ -1372,7 +1371,6 @@
         }
       }
 
-      // 2. Android WebView (APK) 不支援 showDirectoryPicker 時：改為一鍵將所有已拍照片透過系統原生分享存入手機相簿
       if (badge) {
         badge.textContent = '原生分享模式';
         badge.className = 'text-[10px] bg-sky-600 text-white px-1.5 py-0.5 rounded font-black';
@@ -1410,7 +1408,6 @@
         const file = new File([blob], asciiFileName, { type: 'image/jpeg' });
         const isAndroidWebView = /wv|Android.*Version\/[\d.]+/i.test(navigator.userAgent);
 
-        // 1. 若已授權綁定手機本機資料夾（Pictures / Download），直接靜默寫入實體檔案（不跳窗、不閃退）
         if (deviceAlbumDirHandle) {
           try {
             const fileHandle = await deviceAlbumDirHandle.getFileHandle(asciiFileName, { create: true });
@@ -1424,7 +1421,6 @@
           }
         }
 
-        // 2. 手動點擊「存相簿」時，優先呼叫 Android 原生檔案分享 / 存圖選單
         if (!silentAuto && navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
@@ -1433,7 +1429,6 @@
           return true;
         }
 
-        // 3. 一般手機瀏覽器（Chrome / Safari）：使用安全 Blob URL 直接寫入 Download 與系統相簿
         if (!isAndroidWebView) {
           const blobUrl = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -1473,7 +1468,6 @@
       const ctx = canvas.getContext('2d');
       ctx.drawImage(sourceEl, 0, 0, w, h);
 
-      // 右下角壓印半透明門市與時間浮水印
       const nowStr = new Date().toLocaleString('zh-TW', { hour12: false });
       const wmText = `XMOTO 設備巡檢 | [${appState.meta.dealerCode}] ${appState.meta.dealerName} | ${nowStr}`;
       const fontSize = Math.max(12, Math.round(w * 0.022));
@@ -1751,7 +1745,7 @@
         submitText.textContent = `💾 儲存修訂並覆蓋更新 (v${appState.revisionVersion})`;
       } else {
         banner.classList.add('hidden');
-        submitText.textContent = '☁️ 儲存並上傳至分權資料庫';
+        submitText.textContent = '☁️ 儲存並上傳至保養維修紀錄';
       }
     }
 
@@ -1773,7 +1767,7 @@
       const dateCompact = (appState.meta.date || '').replace(/[^0-9]/g, '') || new Date().toISOString().slice(0, 10).replace(/-/g, '');
       const recordId = appState.editingRecordId || `XM-${dateCompact}-${String(appState.history.length + 1).padStart(3, '0')}`;
       const shortReg = REGION_FOLDER_MAP[appState.meta.region] || '南區';
-      const archivePath = `經銷資料庫 / 分權資料庫 / ${shortReg} / ${appState.meta.dealerName} / ${dateCompact}`;
+      const archivePath = `保養維修紀錄 / 分權資料庫 / ${shortReg} / ${appState.meta.dealerName} / ${dateCompact}`;
 
       let normalCount = 0;
       let abnormalCount = 0;
@@ -1846,7 +1840,6 @@
         }
       }
 
-      // 寫入本機歷史紀錄（支援返回修改覆蓋）
       const historyEntry = {
         recordId: recordId,
         version: appState.revisionVersion,
@@ -1867,7 +1860,6 @@
       persistHistory();
       updateHistoryBadge();
 
-      // 顯示完成結果視窗
       document.getElementById('result-title').textContent = appState.editingRecordId
         ? `修訂報告已覆蓋更新 (v${appState.revisionVersion})`
         : '89 項設備點檢報告已儲存';
@@ -2008,7 +2000,7 @@
       if (!el) return;
       const shortReg = REGION_FOLDER_MAP[appState.meta.region] || '南區';
       const dateCompact = (appState.meta.date || '').replace(/[^0-9]/g, '') || new Date().toISOString().slice(0, 10).replace(/-/g, '');
-      el.textContent = `經銷資料庫/分權資料庫/${shortReg}/${appState.meta.dealerName || '未指定門市'}/${dateCompact}`;
+      el.textContent = `保養維修紀錄/分權資料庫/${shortReg}/${appState.meta.dealerName || '未指定門市'}/${dateCompact}`;
     }
 
     function renderCameraItemOptions() {
@@ -2070,6 +2062,11 @@
         if (savedMeta) {
           const parsed = JSON.parse(savedMeta);
           appState.meta = { ...appState.meta, ...parsed };
+          // 自動將舊版草稿中的舊代碼 (如 SK01) 轉換為對應的新 UID (如 S001)
+          const matchedDealer = DEALERS_DATA.find(d => d.code === appState.meta.dealerCode || d.legacyCode === appState.meta.dealerCode);
+          if (matchedDealer) {
+            appState.meta.dealerCode = matchedDealer.code;
+          }
         }
         const savedRecords = localStorage.getItem(STORAGE_KEYS.DRAFT_RECORDS);
         if (savedRecords) {
